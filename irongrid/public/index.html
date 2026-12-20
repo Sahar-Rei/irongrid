@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IRONGRID // Industrial-grade web systems</title>
+  <meta name="description" content="IRONGRID builds hardened, fast, conversion-focused web platforms, interfaces and automation. Open a channel and get a deployment plan in two hours.">
+  <meta name="theme-color" content="#0F1115">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 6L6 0h26v26l-6 6H0z' fill='%23FF2A2A'/%3E%3Ctext x='16' y='22' font-size='15' font-weight='800' text-anchor='middle' fill='%230F1115' font-family='Arial'%3EIG%3C/text%3E%3C/svg%3E">
+
+  <!-- Fonts: Chakra Petch (display/body) + JetBrains Mono (labels, numbers, inputs) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind via Play CDN: zero build step. For production compile it (see README). -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: '#0F1115', panel: '#161920', plate: '#1F242D', steel: '#374151',
+            alert: { DEFAULT: '#FF2A2A', 2: '#EF4444' }, bone: '#E5E7EB', mute: '#9CA3AF'
+          },
+          fontFamily: {
+            sans: ['"Chakra Petch"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="css/styles.css">
+  <noscript><style>[data-reveal]{opacity:1!important;animation:none!important}</style></noscript>
+</head>
+
+<body class="bg-void font-sans text-bone antialiased">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-alert focus:px-4 focus:py-2 focus:text-void">Skip to content</a>
+
+  <!-- Scroll progress (thin red bar, top of the viewport) -->
+  <div class="scroll-progress" id="progress" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       1. HUD NAVBAR
+       ===================================================================== -->
+  <header id="navbar" class="hud-nav">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 lg:px-8" aria-label="Main">
+      <a href="#top" class="brand">
+        <span class="brand-mark">IG</span>
+        <span class="brand-name">IRONGRID</span>
+        <span class="brand-code mono hidden sm:inline">// IG-01</span>
+      </a>
+
+      <ul class="hidden items-center gap-7 lg:flex">
+        <li><a class="nav-link mono" href="#modules"><b>01</b> Modules</a></li>
+        <li><a class="nav-link mono" href="#protocol"><b>02</b> Protocol</a></li>
+        <li><a class="nav-link mono" href="#metrics"><b>03</b> Metrics</a></li>
+        <li><a class="nav-link mono" href="#transmit"><b>04</b> Contact</a></li>
+      </ul>
+
+      <div class="flex items-center gap-3 sm:gap-4">
+        <span class="status mono hidden md:inline-flex" aria-label="System status: online">
+          <i class="status-dot"></i>SYS: ONLINE <span id="clock" class="clock">--:--:-- UTC</span>
+        </span>
+        <a href="#transmit" data-focus-form class="btn btn-primary btn-sm hidden sm:inline-flex"><span>Transmit request</span></a>
+        <button id="menu-toggle" type="button" class="burger lg:hidden" aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Mobile drawer -->
+  <div id="drawer-overlay" class="drawer-overlay" aria-hidden="true"></div>
+  <aside id="drawer" class="drawer" aria-label="Mobile menu" aria-hidden="true" inert>
+    <div class="drawer-frame">
+      <div class="flex items-center justify-between">
+        <span class="mono text-xs tracking-widest text-mute">// NAVIGATION</span>
+        <button id="drawer-close" type="button" class="burger is-open" aria-label="Close menu"><span></span><span></span><span></span></button>
+      </div>
+      <ul class="mt-8 space-y-1">
+        <li><a class="drawer-link" href="#modules"><b class="mono">01 //</b> Modules</a></li>
+        <li><a class="drawer-link" href="#protocol"><b class="mono">02 //</b> Protocol</a></li>
+        <li><a class="drawer-link" href="#metrics"><b class="mono">03 //</b> Metrics</a></li>
+        <li><a class="drawer-link" href="#transmit"><b class="mono">04 //</b> Contact</a></li>
+      </ul>
+      <a href="#transmit" data-focus-form class="btn btn-primary mt-8 w-full justify-center"><span>Transmit request</span></a>
+      <p class="status mono mt-8"><i class="status-dot"></i>SYS: ONLINE</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- =====================================================================
+         2. HERO
+         ===================================================================== -->
+    <section id="top" class="hero relative overflow-hidden pb-20 pt-32 sm:pt-36 lg:pb-28 lg:pt-40">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+
+      <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-5 lg:grid-cols-[1.05fr_.95fr] lg:gap-12 lg:px-8">
+        <div>
+          <p class="tag mono" data-reveal><i class="status-dot"></i>STATUS: ACCEPTING NEW OPERATIONS</p>
+
+          <h1 class="glitch hero-title mt-6" id="hero-title" data-text="BUILD SYSTEMS THAT DON'T BREAK" data-reveal style="--i:1">
+            BUILD SYSTEMS THAT <span class="text-alert">DON'T BREAK</span>
+          </h1>
+
+          <p class="mt-6 max-w-xl text-lg leading-relaxed text-mute" data-reveal style="--i:2">
+            IRONGRID is a tactical web studio. We design, harden and deploy fast, conversion-focused platforms — and route every new lead straight to your Telegram in real time.
+          </p>
+
+          <div class="mt-9 flex flex-wrap items-center gap-4" data-reveal style="--i:3">
+            <a href="#transmit" data-focus-form class="btn btn-primary btn-lg"><span>Initiate request</span>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a href="#protocol" class="btn btn-ghost btn-lg"><span>View protocol</span></a>
+          </div>
+
+          <dl class="mt-10 grid max-w-md grid-cols-3 gap-4 mono" data-reveal style="--i:4">
+            <div><dt class="text-[11px] uppercase tracking-widest text-mute">Response</dt><dd class="mt-1 text-xl font-bold text-bone">&lt; 2H</dd></div>
+            <div><dt class="text-[11px] uppercase tracking-widest text-mute">Uptime</dt><dd class="mt-1 text-xl font-bold text-bone">99.98%</dd></div>
+            <div><dt class="text-[11px] uppercase tracking-widest text-mute">Deployed</dt><dd class="mt-1 text-xl font-bold text-alert">214</dd></div>
+          </dl>
+        </div>
+
+        <!-- Terminal mockup (typed by main.js; full text is here for no-JS users) -->
+        <div class="glow relative" data-reveal style="--i:2">
+          <div class="frame term-frame">
+            <div class="term-bar mono">
+              <span class="flex gap-1.5" aria-hidden="true"><i></i><i></i><i class="on"></i></span>
+              <span class="truncate">irongrid@core:~/deploy</span>
+              <span class="text-alert">● REC</span>
+            </div>
+<pre id="term" class="term mono" aria-label="Terminal output">$ irongrid --init client_project
+[ OK ] core modules loaded
+[ OK ] design system compiled
+[ OK ] hardening profile applied
+[ OK ] lead channel linked: TELEGRAM
+&gt; scanning requirements ........ done
+&gt; estimating timeline .......... 14 days
+&gt; status: READY FOR DEPLOY
+$ </pre>
+            <div class="term-foot mono"><span>LATENCY 38ms</span><span>BUILD 4.2.1</span><span>TLS 1.3</span></div>
+          </div>
+          <span class="corner corner-tl" aria-hidden="true"></span><span class="corner corner-br" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ticker strip -->
+    <div class="ticker mono" aria-hidden="true">
+      <div class="ticker-track">
+        <span>// WEB PLATFORMS</span><span>// INTERFACE OPS</span><span>// BOTS &amp; AUTOMATION</span><span>// CLOUD &amp; DEVOPS</span><span>// SECURITY</span><span>// SUSTAINMENT</span>
+        <span>// WEB PLATFORMS</span><span>// INTERFACE OPS</span><span>// BOTS &amp; AUTOMATION</span><span>// CLOUD &amp; DEVOPS</span><span>// SECURITY</span><span>// SUSTAINMENT</span>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         3. MODULES GRID
+         ===================================================================== -->
+    <section id="modules" class="py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="sec-head" data-reveal>
+          <p class="sec-code mono">// 01 · MODULES</p>
+          <h2 class="sec-title" data-section-head>DEPLOYABLE MODULES</h2>
+          <p class="sec-sub">Pick one module or chain several. Every build ships with documentation, monitoring and a handover session.</p>
+        </div>
+
+        <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
+          <div data-reveal><div class="glow"><article class="frame card">
+            <div class="card-top"><span class="idx mono">01 //</span><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 4h18v14H3zM3 8h18M8 21h8M12 18v3"/></svg></span></div>
+            <h3 class="card-title">WEB PLATFORMS</h3>
+            <p>Landing pages and multi-page sites built for speed, SEO and conversion, on clean, maintainable code.</p>
+            <p class="card-tag mono">[ LOAD: LOW · ETA 2–4 WKS ]</p>
+          </article></div></div>
+
+          <div data-reveal><div class="glow"><article class="frame card">
+            <div class="card-top"><span class="idx mono">02 //</span><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/></svg></span></div>
+            <h3 class="card-title">INTERFACE OPS</h3>
+            <p>UI/UX, design systems and prototypes. Sharp, usable interfaces your team can extend without us.</p>
+            <p class="card-tag mono">[ LOAD: MED · ETA 1–3 WKS ]</p>
+          </article></div></div>
+
+          <div data-reveal><div class="glow"><article class="frame card">
+            <div class="card-top"><span class="idx mono">03 //</span><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M5 8h14v11H5zM12 8V4M9 13v2M15 13v2M3 12v4M21 12v4"/></svg></span></div>
+            <h3 class="card-title">BOTS &amp; AUTOMATION</h3>
+            <p>Telegram bots, CRM sync and workflow automation. Leads, orders and alerts reach the right person instantly.</p>
+            <p class="card-tag mono">[ LOAD: LOW · ETA 1–2 WKS ]</p>
+          </article></div></div>
+
+          <div data-reveal><div class="glow"><article class="frame card">
+            <div class="card-top"><span class="idx mono">04 //</span><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18H7z"/></svg></span></div>
+            <h3 class="card-title">CLOUD &amp; DEVOPS</h3>
+            <p>CI/CD pipelines, containerised deploys, CDN and observability. Ship on Friday without sweating.</p>
+            <p class="card-tag mono">[ LOAD: MED · ETA 1–2 WKS ]</p>
+          </article></div></div>
+
+          <div data-reveal><div class="glow"><article class="frame card">
+            <div class="card-top"><span class="idx mono">05 //</span><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zM9 12l2 2 4-4"/></svg></span></div>
+            <h3 class="card-title">SECURITY HARDENING</h3>
+            <p>Audits, secrets management, rate limiting and secure form pipelines to keep attackers out and data in.</p>
+            <p class="card-tag mono">[ LOAD: HIGH · ETA 1–3 WKS ]</p>
+          </article></div></div>
+
+          <div data-reveal><div class="glow"><article class="frame card">
+            <div class="card-top"><span class="idx mono">06 //</span><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M14 6a4 4 0 00-5 5L3 17l4 4 6-6a4 4 0 005-5l-3 3-2-2 3-3z"/></svg></span></div>
+            <h3 class="card-title">SUSTAINMENT</h3>
+            <p>Monthly care plans: updates, backups, uptime monitoring and priority fixes with a guaranteed SLA.</p>
+            <p class="card-tag mono">[ LOAD: LOW · ONGOING ]</p>
+          </article></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. PROTOCOL (deployment pipeline)
+         ===================================================================== -->
+    <section id="protocol" class="band py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="sec-head" data-reveal>
+          <p class="sec-code mono">// 02 · PROTOCOL</p>
+          <h2 class="sec-title" data-section-head>DEPLOYMENT PIPELINE</h2>
+          <p class="sec-sub">Four stages from first contact to live system. You see progress at every gate.</p>
+        </div>
+
+        <ol class="pipeline mt-16" data-stagger>
+          <li class="stage" data-reveal>
+            <div class="stage-head mono"><span>STAGE_01</span><span class="pill pill-ok">PASS</span></div>
+            <div class="stage-node"><i></i></div>
+            <h3>INTAKE</h3>
+            <p>Submit your transmission. We log the brief, assign an operator and reply within two hours.</p>
+            <p class="stage-meta mono">T+00:00 · SLA 2H</p>
+          </li>
+          <li class="stage" data-reveal>
+            <div class="stage-head mono"><span>STAGE_02</span><span class="pill pill-ok">PASS</span></div>
+            <div class="stage-node"><i></i></div>
+            <h3>ANALYSIS</h3>
+            <p>Scope, risks, stack and a fixed quote with a clear timeline. No hidden line items.</p>
+            <p class="stage-meta mono">T+02:00 · DOC: SPEC.PDF</p>
+          </li>
+          <li class="stage" data-reveal>
+            <div class="stage-head mono"><span>STAGE_03</span><span class="pill pill-run">RUNNING</span></div>
+            <div class="stage-node"><i></i></div>
+            <h3>BUILD</h3>
+            <p>Design sign-off first, then sprint builds with weekly live demos on a staging link.</p>
+            <p class="stage-meta mono">T+3D · WEEKLY DEMOS</p>
+          </li>
+          <li class="stage" data-reveal>
+            <div class="stage-head mono"><span>STAGE_04</span><span class="pill">QUEUED</span></div>
+            <div class="stage-node"><i></i></div>
+            <h3>DEPLOY</h3>
+            <p>Hardened launch, monitoring on, full handover. 30 days of free post-launch support.</p>
+            <p class="stage-meta mono">T+14D · SUPPORT: 30D</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. SYSTEM METRICS (HUD readouts with animated counters)
+         ===================================================================== -->
+    <section id="metrics" class="py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="sec-head" data-reveal>
+          <p class="sec-code mono"><i class="status-dot"></i>// 03 · SYSTEM METRICS — LIVE</p>
+          <h2 class="sec-title" data-section-head>OPERATIONAL READOUT</h2>
+          <p class="sec-sub">Numbers from the last 36 months of client work. Audited, not decorated.</p>
+        </div>
+
+        <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+          <div data-reveal><div class="frame readout" style="--fill:1">
+            <p class="readout-label mono">PROJECTS DEPLOYED</p>
+            <p class="readout-value mono"><span data-counter data-target="214">0</span><em>+</em></p>
+            <div class="gauge" aria-hidden="true"><i></i></div>
+            <p class="readout-note mono">STATUS: NOMINAL</p>
+          </div></div>
+          <div data-reveal><div class="frame readout" style="--fill:.85">
+            <p class="readout-label mono">RESPONSE SLA</p>
+            <p class="readout-value mono"><span data-counter data-target="2">0</span><em>H</em></p>
+            <div class="gauge" aria-hidden="true"><i></i></div>
+            <p class="readout-note mono">MEDIAN: 47 MIN</p>
+          </div></div>
+          <div data-reveal><div class="frame readout" style="--fill:.9998">
+            <p class="readout-label mono">UPTIME</p>
+            <p class="readout-value mono"><span data-counter data-target="99.98" data-decimals="2">0</span><em>%</em></p>
+            <div class="gauge" aria-hidden="true"><i></i></div>
+            <p class="readout-note mono">12-MONTH AVERAGE</p>
+          </div></div>
+          <div data-reveal><div class="frame readout" style="--fill:.98">
+            <p class="readout-label mono">SUCCESS RATE</p>
+            <p class="readout-value mono"><span data-counter data-target="98">0</span><em>%</em></p>
+            <div class="gauge" aria-hidden="true"><i></i></div>
+            <p class="readout-note mono">ON-TIME DELIVERY</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. TRANSMISSION FORM → Telegram (logic in js/main.js, config in js/config.js)
+         ===================================================================== -->
+    <section id="transmit" class="band py-20 lg:py-28">
+      <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-[.85fr_1.15fr] lg:gap-16 lg:px-8">
+        <div data-reveal>
+          <p class="sec-code mono">// 04 · TRANSMISSION</p>
+          <h2 class="sec-title" data-section-head>OPEN A CHANNEL</h2>
+          <p class="sec-sub">Describe the mission. An operator replies within two hours on working days with a plan, a fixed quote and a timeline.</p>
+
+          <ul class="mt-8 space-y-4 mono text-sm">
+            <li class="info"><i></i><span><b>CHANNEL</b> encrypted in transit (TLS)</span></li>
+            <li class="info"><i></i><span><b>RESPONSE</b> &lt; 2H, Mon–Fri 09:00–19:00 UTC+5</span></li>
+            <li class="info"><i></i><span><b>NO SPAM</b> your data is used only for this request</span></li>
+            <li class="info"><i></i><span><b>DIRECT</b> <a class="underline decoration-alert underline-offset-4 hover:text-alert" href="https://t.me/irongrid_ops" target="_blank" rel="noopener">@irongrid_ops</a></span></li>
+          </ul>
+        </div>
+
+        <div data-reveal style="--i:1">
+          <div class="glow-static"><form id="lead-form" novalidate class="frame form-frame" aria-describedby="form-note">
+            <div class="form-bar mono"><span>FORM: TX-REQUEST</span><span class="text-alert">● SECURE</span></div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="name" class="label mono">CALLSIGN / NAME</label>
+                <div class="fld"><input id="name" name="name" type="text" autocomplete="name" placeholder="Anna K." maxlength="80" required aria-describedby="name-error"></div>
+                <p id="name-error" class="field-error mono" data-error-for="name" role="alert"></p>
+              </div>
+              <div>
+                <label for="contact" class="label mono">PHONE OR @USERNAME</label>
+                <div class="fld"><input id="contact" name="contact" type="text" autocomplete="tel" placeholder="+998 90 123 45 67 / @anna" maxlength="64" required aria-describedby="contact-error"></div>
+                <p id="contact-error" class="field-error mono" data-error-for="contact" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="mt-5">
+              <label for="service" class="label mono">OPERATION / SERVICE</label>
+              <div class="fld fld-select">
+                <select id="service" name="service" required aria-describedby="service-error">
+                  <option value="" selected disabled>Select operation…</option>
+                  <option>Web platform / landing page</option>
+                  <option>Interface design (UI/UX)</option>
+                  <option>Bot / automation</option>
+                  <option>Cloud &amp; DevOps</option>
+                  <option>Security hardening / audit</option>
+                  <option>Sustainment plan</option>
+                  <option>Unsure — need recon</option>
+                </select>
+              </div>
+              <p id="service-error" class="field-error mono" data-error-for="service" role="alert"></p>
+            </div>
+
+            <div class="mt-5">
+              <label for="message" class="label mono">MISSION BRIEF</label>
+              <div class="fld"><textarea id="message" name="message" rows="5" placeholder="Goals, constraints, deadlines, links to references…" maxlength="2000" required aria-describedby="message-error"></textarea></div>
+              <div class="flex items-start justify-between gap-4">
+                <p id="message-error" class="field-error mono" data-error-for="message" role="alert"></p>
+                <p class="mono mt-1.5 shrink-0 text-xs text-mute"><span id="message-count">0</span>/2000</p>
+              </div>
+            </div>
+
+            <!-- Honeypot: invisible to people, bots fill it. Server ignores such submissions. -->
+            <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+            <button id="submit-btn" type="submit" class="btn btn-primary btn-lg mt-7 w-full justify-center">
+              <span class="btn-label">Transmit</span>
+              <span class="tx-bar" aria-hidden="true"></span>
+            </button>
+            <p id="form-note" class="mono mt-4 text-center text-xs text-mute">By transmitting you agree to be contacted about this request.</p>
+          </form></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       7. FOOTER
+       ===================================================================== -->
+  <footer class="footer">
+    <div class="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
+      <div>
+        <a href="#top" class="brand"><span class="brand-mark">IG</span><span class="brand-name">IRONGRID</span></a>
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-mute">Industrial-grade web systems for teams that can't afford downtime.</p>
+        <p class="status mono mt-5"><i class="status-dot"></i>ALL SYSTEMS OPERATIONAL</p>
+      </div>
+      <nav aria-label="Footer">
+        <p class="mono text-xs tracking-widest text-alert">// NAVIGATE</p>
+        <ul class="mt-4 space-y-3 text-sm text-mute">
+          <li><a class="hover:text-bone" href="#modules">Modules</a></li>
+          <li><a class="hover:text-bone" href="#protocol">Protocol</a></li>
+          <li><a class="hover:text-bone" href="#metrics">Metrics</a></li>
+          <li><a class="hover:text-bone" href="#transmit">Transmit request</a></li>
+        </ul>
+      </nav>
+      <div>
+        <p class="mono text-xs tracking-widest text-alert">// CONTACT</p>
+        <ul class="mt-4 space-y-3 text-sm text-mute">
+          <li><a class="hover:text-bone" href="mailto:ops@irongrid.example">ops@irongrid.example</a></li>
+          <li><a class="hover:text-bone" href="https://t.me/irongrid_ops" target="_blank" rel="noopener">Telegram: @irongrid_ops</a></li>
+          <li><a class="hover:text-bone" href="tel:+998901234567">+998 90 123 45 67</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-steel/60 py-6 text-center mono text-xs text-mute">
+      © <span id="year">2026</span> IRONGRID. ALL RIGHTS RESERVED. <span class="text-alert">//</span> END OF TRANSMISSION
+    </div>
+  </footer>
+
+  <!-- Result modal (success / error) — native <dialog>: focus trap + Esc for free -->
+  <dialog id="result-dialog" class="result" aria-labelledby="result-title" aria-describedby="result-text">
+    <div class="frame result-frame">
+      <p id="result-tag" class="mono tag-line"></p>
+      <h3 id="result-title" class="result-title"></h3>
+      <p id="result-text" class="mt-3 text-mute"></p>
+      <p id="result-ref" class="mono mt-4 text-sm"></p>
+      <button id="result-close" type="button" class="btn btn-primary mt-7"><span>Acknowledge</span></button>
+    </div>
+  </dialog>
+
+  <!-- config.js MUST load before main.js -->
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
